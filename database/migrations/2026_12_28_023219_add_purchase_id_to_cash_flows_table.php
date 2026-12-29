@@ -8,22 +8,26 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('cash_flows', function (Blueprint $table) {
-            $table->foreignId('purchase_id')
-                ->nullable()
-                ->after('id')
-                ->constrained('purchases')
-                ->nullOnDelete();
+        if (! Schema::hasColumn('cash_flows', 'purchase_id')) {
+            Schema::table('cash_flows', function (Blueprint $table) {
+                $table->foreignId('purchase_id')
+                    ->nullable()
+                    ->after('id')
+                    ->constrained('purchases')
+                    ->nullOnDelete();
 
-            $table->unique('purchase_id');
-        });
+                $table->unique('purchase_id');
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('cash_flows', function (Blueprint $table) {
-            $table->dropUnique(['purchase_id']);
-            $table->dropConstrainedForeignId('purchase_id');
-        });
+        if (Schema::hasColumn('cash_flows', 'purchase_id')) {
+            Schema::table('cash_flows', function (Blueprint $table) {
+                $table->dropUnique(['purchase_id']);
+                $table->dropConstrainedForeignId('purchase_id');
+            });
+        }
     }
 };
