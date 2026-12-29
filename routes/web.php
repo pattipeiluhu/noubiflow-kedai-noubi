@@ -1,10 +1,31 @@
 <?php
 
+use App\Http\Controllers\KatalogAdminController;
+use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\ProcurementInventoryController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('procurement.index');
+// Katalog & Pre-Order (publik, tanpa login)
+Route::name('katalog.')->controller(KatalogController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/checkout', 'checkout')->middleware('throttle:10,1')->name('checkout');
+    Route::get('/cek-pesanan', 'track')->middleware('throttle:20,1')->name('track');
+    Route::get('/pesanan/{order}', 'status')->name('status');
+    Route::post('/pesanan/{order}/bukti', 'uploadProof')->name('proof');
+    Route::get('/pesanan/{order}/invoice', 'invoice')->name('invoice');
+});
+
+// TODO: tambahkan ->middleware('auth') setelah auth dari Noufal di-merge
+Route::prefix('kelola')->name('kelola.')->controller(KatalogAdminController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/products', 'saveProduct')->name('products.store');
+    Route::put('/products/{product}', 'saveProduct')->name('products.update');
+    Route::delete('/products/{product}', 'deleteProduct')->name('products.destroy');
+    Route::post('/batches', 'storeBatch')->name('batches.store');
+    Route::patch('/batches/{batch}', 'toggleBatch')->name('batches.toggle');
+    Route::post('/zones', 'storeZone')->name('zones.store');
+    Route::patch('/orders/{order}/status', 'updateStatus')->name('orders.status');
+    Route::get('/orders/{order}/proof', 'proof')->name('orders.proof');
 });
 
 Route::prefix('procurement-inventory')->name('procurement.')->group(function () {
